@@ -1,0 +1,1 @@
+{"nodes": [{"id": "pkg_poc_d2_program_mixer", "label": "poc-d2/program-mixer", "file_type": "code", "type": "package", "ecosystem": "go", "source_file": "services/program-mixer/go.mod", "source_location": "L1"}], "edges": []}

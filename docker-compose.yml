@@ -1,0 +1,136 @@
+name: poc-d2
+
+services:
+  antmedia-init:
+    image: ${ANT_MEDIA_IMAGE:-antmedia/enterprise:latest}
+    platform: ${ANT_MEDIA_PLATFORM:-linux/amd64}
+    restart: "no"
+    entrypoint: ["/bin/sh", "/docker-init/init-antmedia.sh"]
+    environment:
+      ANT_MEDIA_REST_ALLOWED_CIDR: ${ANT_MEDIA_REST_ALLOWED_CIDR:-127.0.0.1,172.16.0.0/12,192.168.32.0/20}
+      ANT_MEDIA_WEBRTC_PORT_MIN: ${ANT_MEDIA_WEBRTC_PORT_MIN:-62200}
+      ANT_MEDIA_WEBRTC_PORT_MAX: ${ANT_MEDIA_WEBRTC_PORT_MAX:-62300}
+    volumes:
+      - antmedia-runtime:/usr/local/antmedia
+      - ./antmedia/init-antmedia.sh:/docker-init/init-antmedia.sh:ro
+
+  antmedia:
+    image: ${ANT_MEDIA_IMAGE:-antmedia/enterprise:latest}
+    # The current Enterprise latest image is amd64. Docker Desktop will use
+    # emulation automatically on Apple Silicon.
+    platform: ${ANT_MEDIA_PLATFORM:-linux/amd64}
+    restart: unless-stopped
+    environment:
+      LICENSE_KEY: ${ANT_MEDIA_LICENSE_KEY:?Set ANT_MEDIA_LICENSE_KEY in .env}
+      ANT_MEDIA_SERVER_NAME: ${ANT_MEDIA_SERVER_NAME:-192.168.0.188}
+    ports:
+      - "5081:5080"                         # D2 dashboard and local HTTP/WebSocket
+      - "5444:5443"                         # D2 Ant Media native HTTPS
+      - "1936:1935"                         # D2 RTMP ingest
+      # The live application is configured below to use this compact range.
+      # Reserving 101 ports is reliable on Docker Desktop and enough for POC.
+      - "62200-62300:62200-62300/udp"
+    volumes:
+      - antmedia-runtime:/usr/local/antmedia
+    depends_on:
+      antmedia-init:
+        condition: service_completed_successfully
+    stop_grace_period: 30s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes --save 60 1
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  source-registry:
+    build:
+      context: ./services/source-registry
+    restart: unless-stopped
+    environment:
+      - HTTP_ADDR=:8080
+      - REDIS_ADDR=redis:6379
+      - ANT_MEDIA_REST_URL=http://antmedia:5080/live
+      - ANT_MEDIA_PUBLIC_URL=${ANT_MEDIA_PUBLIC_URL:-http://localhost:5081}
+      - ANT_MEDIA_CAPACITY=${ANT_MEDIA_CAPACITY:-200}
+      - ANT_MEDIA_REST_TOKEN=${ANT_MEDIA_REST_TOKEN:-}
+    ports:
+      - "8086:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    depends_on:
+      redis:
+        condition: service_healthy
+      antmedia:
+        condition: service_started
+
+  program-mixer:
+    build:
+      context: ./services/program-mixer
+    restart: unless-stopped
+    environment:
+      - HTTP_ADDR=:8090
+      - BROWSER_BIN=chromium-browser
+      - INTERNAL_BASE_URL=http://127.0.0.1:8090
+      - ANT_MEDIA_WEBSOCKET_URL=ws://antmedia:5080/live/websocket
+      - WEBRTC_ADAPTOR_SCRIPT_URL=http://frontend:3000/webrtc_adaptor.js
+      - CONTROL_LEASE_TTL=${CONTROL_LEASE_TTL:-20s}
+    ports:
+      - "8091:8090"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8090/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    depends_on:
+      antmedia:
+        condition: service_started
+      frontend:
+        condition: service_started
+
+  frontend:
+    build:
+      context: ./services/frontend
+      args:
+        NEXT_PUBLIC_ANT_MEDIA_WEBSOCKET_URL: ${ANT_MEDIA_WEBSOCKET_URL:-wss://localhost:3643/live/websocket}
+        NEXT_PUBLIC_ANT_MEDIA_PROGRAM_STREAM_ID: ${ANT_MEDIA_PROGRAM_STREAM_ID:-sell-image}
+    restart: unless-stopped
+    ports:
+      - "3200:3000"
+    environment:
+      - PORT=3000
+      - HOSTNAME=0.0.0.0
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      - LAN_IP=${POC_D2_LAN_IP:-192.168.0.188}
+    ports:
+      - "3643:3643"
+      - "127.0.0.1:3644:3644"
+      - "8282:8282"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - antmedia
+      - frontend
+      - source-registry
+      - program-mixer
+
+volumes:
+  antmedia-runtime:
+  redis-data:
+  caddy-data:
+  caddy-config:

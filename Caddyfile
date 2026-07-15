@@ -1,0 +1,47 @@
+{
+	auto_https disable_redirects
+	# Browsers/clients may omit SNI when connecting to an IP address.
+	default_sni {$LAN_IP}
+}
+
+https://{$LAN_IP}:3643, https://localhost:3643, https://127.0.0.1:3643 {
+	tls internal
+	# Keep the browser on the same trusted HTTPS origin while proxying Ant
+	# Media's WebSocket/HTTP application endpoints.
+	handle /live/* {
+		reverse_proxy antmedia:5080
+	}
+	handle /api/programs/* {
+		reverse_proxy program-mixer:8090
+	}
+	handle /api/* {
+		reverse_proxy source-registry:8080
+	}
+	handle {
+		reverse_proxy frontend:3000
+	}
+}
+
+# Loopback-only HTTP gateway for local clients and HTTPS tunnel agents such as
+# ngrok. Match every Host header because the Docker port itself is still bound
+# to 127.0.0.1 and ngrok preserves its public hostname when proxying locally.
+http://:3644 {
+	handle /live/* {
+		reverse_proxy antmedia:5080
+	}
+	handle /api/programs/* {
+		reverse_proxy program-mixer:8090
+	}
+	handle /api/* {
+		reverse_proxy source-registry:8080
+	}
+	handle {
+		reverse_proxy frontend:3000
+	}
+}
+
+http://:8282 {
+	root * /data/caddy/pki/authorities/local
+	header /root.crt Content-Disposition "attachment; filename=poc-d2-local-root.crt"
+	file_server
+}

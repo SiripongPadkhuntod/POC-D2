@@ -1,0 +1,217 @@
+{
+  "antmedia/init-antmedia.sh": {
+    "mtime": 1784087100.0,
+    "ast_hash": "0098663bfa973160d5efdbf08f20c5cc",
+    "semantic_hash": "0098663bfa973160d5efdbf08f20c5cc"
+  },
+  "services/frontend/eslint.config.mjs": {
+    "mtime": 1783671106.0,
+    "ast_hash": "3f666850d9aba2b61d0b3ffe01108d8d",
+    "semantic_hash": "3f666850d9aba2b61d0b3ffe01108d8d"
+  },
+  "services/frontend/next-env.d.ts": {
+    "mtime": 1783671035.0,
+    "ast_hash": "dd746a0706bd1ec93911885837c46795",
+    "semantic_hash": "dd746a0706bd1ec93911885837c46795"
+  },
+  "services/frontend/next.config.ts": {
+    "mtime": 1783670710.0,
+    "ast_hash": "79f4cdfa4e74d7c55b619bbdd96e68c1",
+    "semantic_hash": "79f4cdfa4e74d7c55b619bbdd96e68c1"
+  },
+  "services/frontend/package.json": {
+    "mtime": 1784084495.0,
+    "ast_hash": "d0d3360a8cd8fe39a57c05d93d736faa",
+    "semantic_hash": "d0d3360a8cd8fe39a57c05d93d736faa"
+  },
+  "services/frontend/src/app/camera/page.tsx": {
+    "mtime": 1783670822.0,
+    "ast_hash": "4cede21fa61c932ee5342708e5f76811",
+    "semantic_hash": "4cede21fa61c932ee5342708e5f76811"
+  },
+  "services/frontend/src/app/layout.tsx": {
+    "mtime": 1784084511.0,
+    "ast_hash": "88e340b5febcb19cc0ab81d2105bbf96",
+    "semantic_hash": "88e340b5febcb19cc0ab81d2105bbf96"
+  },
+  "services/frontend/src/app/microphone/page.tsx": {
+    "mtime": 1783670822.0,
+    "ast_hash": "06169e9a52f4daf9b5503197b4d402b5",
+    "semantic_hash": "06169e9a52f4daf9b5503197b4d402b5"
+  },
+  "services/frontend/src/app/page.tsx": {
+    "mtime": 1784088150.0,
+    "ast_hash": "1db80728fe16cc0246d369e422359204",
+    "semantic_hash": "1db80728fe16cc0246d369e422359204"
+  },
+  "services/frontend/src/app/studio/page.tsx": {
+    "mtime": 1784089083.0,
+    "ast_hash": "9914dfd5acc58acd5b8c4ba26f95cda9",
+    "semantic_hash": "9914dfd5acc58acd5b8c4ba26f95cda9"
+  },
+  "services/frontend/src/app/viewer/page.tsx": {
+    "mtime": 1784084511.0,
+    "ast_hash": "0b6a311f57e47f97932d4c87c4f463b5",
+    "semantic_hash": "0b6a311f57e47f97932d4c87c4f463b5"
+  },
+  "services/frontend/src/components/source-publisher.tsx": {
+    "mtime": 1784085975.0,
+    "ast_hash": "d5cbca70649b2775f27e6730c3fcbea7",
+    "semantic_hash": "d5cbca70649b2775f27e6730c3fcbea7"
+  },
+  "services/frontend/src/components/webrtc-stats.tsx": {
+    "mtime": 1783936280.0,
+    "ast_hash": "2f661e0ed34ac896daa2aacde60ec149",
+    "semantic_hash": "2f661e0ed34ac896daa2aacde60ec149"
+  },
+  "services/frontend/src/features/program-mixer/api.ts": {
+    "mtime": 1784089083.0,
+    "ast_hash": "57c02834f773fd96e290db32d583a688",
+    "semantic_hash": "57c02834f773fd96e290db32d583a688"
+  },
+  "services/frontend/src/features/source-registry/api.ts": {
+    "mtime": 1783675815.0,
+    "ast_hash": "f58855d25bcbd14ed7ba5fa9a0d11606",
+    "semantic_hash": "f58855d25bcbd14ed7ba5fa9a0d11606"
+  },
+  "services/frontend/src/shared/config/media.ts": {
+    "mtime": 1784084485.0,
+    "ast_hash": "9ecd183c2a28a35d7b8292791fe7c20f",
+    "semantic_hash": "9ecd183c2a28a35d7b8292791fe7c20f"
+  },
+  "services/frontend/tsconfig.json": {
+    "mtime": 1783670710.0,
+    "ast_hash": "cd452a0c998382e5395279e8dc88da9b",
+    "semantic_hash": "cd452a0c998382e5395279e8dc88da9b"
+  },
+  "services/program-mixer/cmd/api/main.go": {
+    "mtime": 1784084267.0,
+    "ast_hash": "5a3514d97f0de7ca27ee27e5ee950fb6",
+    "semantic_hash": "5a3514d97f0de7ca27ee27e5ee950fb6"
+  },
+  "services/program-mixer/go.mod": {
+    "mtime": 1784084265.0,
+    "ast_hash": "e0a15ef41afe34c41c952e1a4343f088",
+    "semantic_hash": "e0a15ef41afe34c41c952e1a4343f088"
+  },
+  "services/program-mixer/internal/mixer/compositor.go": {
+    "mtime": 1784089401.0,
+    "ast_hash": "a57579938abab6fa7d54dda60c774915",
+    "semantic_hash": "a57579938abab6fa7d54dda60c774915"
+  },
+  "services/program-mixer/internal/mixer/config.go": {
+    "mtime": 1784088077.0,
+    "ast_hash": "f1a6467fb491b07d6665b7b0db108d71",
+    "semantic_hash": "f1a6467fb491b07d6665b7b0db108d71"
+  },
+  "services/program-mixer/internal/mixer/ffmpeg.go": {
+    "mtime": 1784087344.0,
+    "ast_hash": "d110fa8a4b02fc3bb080c649168faa9d",
+    "semantic_hash": "d110fa8a4b02fc3bb080c649168faa9d"
+  },
+  "services/program-mixer/internal/mixer/ffmpeg_test.go": {
+    "mtime": 1784087344.0,
+    "ast_hash": "355cda8e907d8aaab662de90553c01f2",
+    "semantic_hash": "355cda8e907d8aaab662de90553c01f2"
+  },
+  "services/program-mixer/internal/mixer/http.go": {
+    "mtime": 1784089065.0,
+    "ast_hash": "1bda09dd57d9fdc0c79b3ba29e063861",
+    "semantic_hash": "1bda09dd57d9fdc0c79b3ba29e063861"
+  },
+  "services/program-mixer/internal/mixer/manager.go": {
+    "mtime": 1784087921.0,
+    "ast_hash": "a6f9467827c6020691e74761ec4bdc0e",
+    "semantic_hash": "a6f9467827c6020691e74761ec4bdc0e"
+  },
+  "services/program-mixer/internal/mixer/signal_unix.go": {
+    "mtime": 1784084266.0,
+    "ast_hash": "c07c6b8dad0fcdf1fa3f104d75fcc639",
+    "semantic_hash": "c07c6b8dad0fcdf1fa3f104d75fcc639"
+  },
+  "services/program-mixer/internal/mixer/signal_windows.go": {
+    "mtime": 1784084266.0,
+    "ast_hash": "20470923c0e34c756254ede9839ef547",
+    "semantic_hash": "20470923c0e34c756254ede9839ef547"
+  },
+  "services/program-mixer/internal/mixer/spec.go": {
+    "mtime": 1784089065.0,
+    "ast_hash": "c38f04c9cf38858d81897814a0af3ff6",
+    "semantic_hash": "c38f04c9cf38858d81897814a0af3ff6"
+  },
+  "services/source-registry/cmd/api/main.go": {
+    "mtime": 1784084495.0,
+    "ast_hash": "182ce00bb2846007382b2196f258c121",
+    "semantic_hash": "182ce00bb2846007382b2196f258c121"
+  },
+  "services/source-registry/go.mod": {
+    "mtime": 1784084495.0,
+    "ast_hash": "1db2972b4cc26e5875fc2332d5936f53",
+    "semantic_hash": "1db2972b4cc26e5875fc2332d5936f53"
+  },
+  "services/source-registry/internal/application/registry.go": {
+    "mtime": 1784084495.0,
+    "ast_hash": "eb0583d8463c571d8fc690e4f5784511",
+    "semantic_hash": "eb0583d8463c571d8fc690e4f5784511"
+  },
+  "services/source-registry/internal/application/stream_stats.go": {
+    "mtime": 1784084495.0,
+    "ast_hash": "c3307b374635f8fef3c348d5ac7e6e0d",
+    "semantic_hash": "c3307b374635f8fef3c348d5ac7e6e0d"
+  },
+  "services/source-registry/internal/config/config.go": {
+    "mtime": 1784084572.0,
+    "ast_hash": "1ceec9e6b7710a950bfb4bcced2b06e4",
+    "semantic_hash": "1ceec9e6b7710a950bfb4bcced2b06e4"
+  },
+  "services/source-registry/internal/domain/source.go": {
+    "mtime": 1783999527.0,
+    "ast_hash": "05a88f50035d8452f196552be65d241f",
+    "semantic_hash": "05a88f50035d8452f196552be65d241f"
+  },
+  "services/source-registry/internal/domain/stream_stats.go": {
+    "mtime": 1784024624.0,
+    "ast_hash": "356c8eaf57d7755a905f054af70359b1",
+    "semantic_hash": "356c8eaf57d7755a905f054af70359b1"
+  },
+  "services/source-registry/internal/infrastructure/antmedia/client.go": {
+    "mtime": 1784084495.0,
+    "ast_hash": "4d083b07dc43e0694c3e4aa545b0c17d",
+    "semantic_hash": "4d083b07dc43e0694c3e4aa545b0c17d"
+  },
+  "services/source-registry/internal/infrastructure/antmedia/client_test.go": {
+    "mtime": 1784084495.0,
+    "ast_hash": "a3cc1f58db2029b8aa45ad728e86c8e2",
+    "semantic_hash": "a3cc1f58db2029b8aa45ad728e86c8e2"
+  },
+  "services/source-registry/internal/infrastructure/redis/source_repository.go": {
+    "mtime": 1784084495.0,
+    "ast_hash": "b062a7c05a8645e53d16b6a513e389cb",
+    "semantic_hash": "b062a7c05a8645e53d16b6a513e389cb"
+  },
+  "services/source-registry/internal/transport/http/handler.go": {
+    "mtime": 1784084495.0,
+    "ast_hash": "ea740e3ccf60d9d228494c561a5667c9",
+    "semantic_hash": "ea740e3ccf60d9d228494c561a5667c9"
+  },
+  "services/source-registry/internal/transport/http/handler_test.go": {
+    "mtime": 1784084495.0,
+    "ast_hash": "5114f67333e0c4ef91dd8007102f9ca2",
+    "semantic_hash": "5114f67333e0c4ef91dd8007102f9ca2"
+  },
+  "README.md": {
+    "mtime": 1784088150.0,
+    "ast_hash": "db6bb775e039f609645c39a4a23a14a6",
+    "semantic_hash": "db6bb775e039f609645c39a4a23a14a6"
+  },
+  "docker-compose.yml": {
+    "mtime": 1784088063.0,
+    "ast_hash": "f407fcfe52647d3acb8f22716468cb29",
+    "semantic_hash": "f407fcfe52647d3acb8f22716468cb29"
+  },
+  "flow.md": {
+    "mtime": 1784088150.0,
+    "ast_hash": "4db08ecf75a87de5ea19183d262e5b7e",
+    "semantic_hash": "4db08ecf75a87de5ea19183d262e5b7e"
+  }
+}
