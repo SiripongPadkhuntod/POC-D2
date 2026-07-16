@@ -25,6 +25,7 @@ export type ProgramStatus = {
   controlLeaseExpiresAt?: string;
   playTokenRequired?: boolean;
   publishTokenConfigured?: boolean;
+  audioMixerTargetLatencyMs?: number;
 };
 
 const controllerHeader = "X-Studio-Controller-ID";

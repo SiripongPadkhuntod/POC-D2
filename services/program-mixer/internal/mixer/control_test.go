@@ -53,7 +53,7 @@ func TestControllerTakeoverGuardsUpdatesAndStopWithoutRestart(t *testing.T) {
 		t.Fatalf("start program: %v", err)
 	}
 	if len(*processes) != 1 {
-		t.Fatalf("expected one compositor, got %d", len(*processes))
+		t.Fatalf("expected one native worker, got %d", len(*processes))
 	}
 
 	changed := spec
@@ -80,7 +80,7 @@ func TestControllerTakeoverGuardsUpdatesAndStopWithoutRestart(t *testing.T) {
 		t.Fatalf("unexpected updated status: %+v", status)
 	}
 	if len(*processes) != 1 {
-		t.Fatalf("takeover update restarted compositor: got %d processes", len(*processes))
+		t.Fatalf("takeover update restarted native worker: got %d processes", len(*processes))
 	}
 	current := manager.items["studio-a"]
 	if current.spec.PlayToken != "play-secret" || current.spec.PublishToken != "publish-secret" {
@@ -103,7 +103,7 @@ func TestExpiredLeaseCanBeClaimedWithoutStoppingProgram(t *testing.T) {
 		t.Fatalf("claim expired lease: status=%+v err=%v", status, err)
 	}
 	if len(*processes) != 1 {
-		t.Fatalf("claiming lease restarted compositor: got %d processes", len(*processes))
+		t.Fatalf("claiming lease restarted native worker: got %d processes", len(*processes))
 	}
 	manager.Close()
 }

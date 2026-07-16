@@ -79,10 +79,10 @@ services:
     restart: unless-stopped
     environment:
       - HTTP_ADDR=:8090
-      - BROWSER_BIN=chromium-browser
+      - WORKER_BIN=program-mixer
       - INTERNAL_BASE_URL=http://127.0.0.1:8090
       - ANT_MEDIA_WEBSOCKET_URL=ws://antmedia:5080/live/websocket
-      - WEBRTC_ADAPTOR_SCRIPT_URL=http://frontend:3000/webrtc_adaptor.js
+      - AUDIO_MIXER_TARGET_LATENCY=${AUDIO_MIXER_TARGET_LATENCY:-60ms}
       - CONTROL_LEASE_TTL=${CONTROL_LEASE_TTL:-20s}
     ports:
       - "8091:8090"
@@ -93,8 +93,6 @@ services:
       retries: 3
     depends_on:
       antmedia:
-        condition: service_started
-      frontend:
         condition: service_started
 
   frontend:

@@ -23,25 +23,10 @@ const controllerIDHeader = "X-Studio-Controller-ID"
 func NewHTTPHandler(manager *Manager, logger *slog.Logger) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { writeJSON(w, http.StatusOK, map[string]bool{"ok": true}) })
-	mux.HandleFunc("GET /internal/compositor/{studioId}", func(w http.ResponseWriter, request *http.Request) {
-		studioID, secret := request.PathValue("studioId"), request.URL.Query().Get("key")
-		if _, found := manager.InternalConfig(studioID, secret); !found {
-			http.Error(w, "compositor session not found", http.StatusNotFound)
-			return
-		}
-		page, err := renderCompositorPage(manager.config, studioID, secret)
-		if err != nil {
-			http.Error(w, "render compositor page", http.StatusInternalServerError)
-			return
-		}
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Header().Set("Cache-Control", "no-store")
-		_, _ = w.Write(page)
-	})
 	mux.HandleFunc("GET /internal/programs/{studioId}", func(w http.ResponseWriter, request *http.Request) {
 		spec, found := manager.InternalConfig(request.PathValue("studioId"), request.URL.Query().Get("key"))
 		if !found {
-			writeJSON(w, http.StatusNotFound, map[string]string{"error": "compositor session not found"})
+			writeJSON(w, http.StatusNotFound, map[string]string{"error": "native mixer session not found"})
 			return
 		}
 		writeJSON(w, http.StatusOK, map[string]any{
@@ -52,7 +37,7 @@ func NewHTTPHandler(manager *Manager, logger *slog.Logger) http.Handler {
 	})
 	mux.HandleFunc("POST /internal/ready/{studioId}", func(w http.ResponseWriter, request *http.Request) {
 		if !manager.MarkReady(request.PathValue("studioId"), request.URL.Query().Get("key")) {
-			writeJSON(w, http.StatusNotFound, map[string]string{"error": "compositor session not found"})
+			writeJSON(w, http.StatusNotFound, map[string]string{"error": "native mixer session not found"})
 			return
 		}
 		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
@@ -67,7 +52,7 @@ func NewHTTPHandler(manager *Manager, logger *slog.Logger) http.Handler {
 			return
 		}
 		if !manager.MarkError(request.PathValue("studioId"), request.URL.Query().Get("key"), strings.TrimSpace(body.Error)) {
-			writeJSON(w, http.StatusNotFound, map[string]string{"error": "compositor session not found"})
+			writeJSON(w, http.StatusNotFound, map[string]string{"error": "native mixer session not found"})
 			return
 		}
 		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
@@ -84,10 +69,10 @@ func NewHTTPHandler(manager *Manager, logger *slog.Logger) http.Handler {
 		}
 		studioID, secret := request.PathValue("studioId"), request.URL.Query().Get("key")
 		if _, found := manager.InternalConfig(studioID, secret); !found {
-			writeJSON(w, http.StatusNotFound, map[string]string{"error": "compositor session not found"})
+			writeJSON(w, http.StatusNotFound, map[string]string{"error": "native mixer session not found"})
 			return
 		}
-		logger.Info("compositor event", "studioId", studioID, "event", body.Event, "detail", body.Detail)
+		logger.Info("native mixer event", "studioId", studioID, "event", body.Event, "detail", body.Detail)
 		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 	})
 	mux.HandleFunc("POST /api/programs/{studioId}/control", func(w http.ResponseWriter, request *http.Request) {

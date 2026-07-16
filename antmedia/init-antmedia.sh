@@ -32,6 +32,10 @@ set_property() {
   fi
 }
 
+# Ant Media 3.x binds AppSettings from the settings.* namespace. Keep the
+# legacy keys as well so the same runtime volume remains compatible with 2.x.
+set_property settings.webRTCPortRangeMin "${ANT_MEDIA_WEBRTC_PORT_MIN:-62200}" "$live_properties"
+set_property settings.webRTCPortRangeMax "${ANT_MEDIA_WEBRTC_PORT_MAX:-62300}" "$live_properties"
 set_property webRTCPortRangeMin "${ANT_MEDIA_WEBRTC_PORT_MIN:-62200}" "$live_properties"
 set_property webRTCPortRangeMax "${ANT_MEDIA_WEBRTC_PORT_MAX:-62300}" "$live_properties"
 set_property webRTCFrameRate 30 "$live_properties"

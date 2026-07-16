@@ -2,7 +2,7 @@
 
 ระบบ multi-camera / multi-audio บน Ant Media ที่ย้ายการสร้าง Program จาก Frontend ไปเป็น Backend composition
 
-Camera และ Microphone publish WebRTC เข้า Ant Media โดยตรง หน้า Studio ส่งเฉพาะคำสั่งควบคุมไปยัง `program-mixer` ซึ่งเปิด headless Chromium เป็น Backend WebRTC compositor: รับ source ผ่าน WebRTC, เลือก video, ผสม audio และ publish Program กลับเข้า Ant Media ผ่าน WebRTC
+Camera และ Microphone publish WebRTC เข้า Ant Media โดยตรง หน้า Studio ส่งเฉพาะคำสั่งควบคุมไปยัง `program-mixer` ซึ่งใช้ native Pion WebRTC: รับ source, relay video RTP, decode/mix/encode Opus ด้วย libopus และ publish Program กลับเข้า Ant Media โดยไม่ใช้ Chromium หรือ Web Audio
 
 ## Repository structure
 
@@ -10,7 +10,7 @@ Camera และ Microphone publish WebRTC เข้า Ant Media โดยต�
 POC-D2/
 ├── services/
 │   ├── frontend/                 # Next.js source publisher, preview, control และ viewer
-│   ├── program-mixer/            # Go control API + Backend WebRTC compositor manager
+│   ├── program-mixer/            # Go control API + native WebRTC/Opus mixer
 │   │   ├── cmd/api/
 │   │   └── internal/mixer/
 │   └── source-registry/          # Go source metadata/heartbeat API
@@ -32,14 +32,14 @@ Studio browser
   ├── PUT /api/programs/{studioId} -> Program Mixer
   └── WebRTC play <program-id> ────> Ant Media (program return)
 
-Program Mixer / headless Chromium
+Program Mixer / native Pion WebRTC
   ├── WebRTC play source IDs ──────> Ant Media
-  ├── select/replace video track
-  ├── Web Audio mix selected audio
+  ├── relay selected encoded video RTP
+  ├── libopus decode/mix/encode selected audio
   └── WebRTC publish program ID ───> Ant Media
 ```
 
-Media path เป็น WebRTC ตลอดทางและไม่มี HLS segment buffer จึงออกแบบมาสำหรับ end-to-end latency ต่ำกว่า 1 วินาทีบน LAN ที่เครื่องไม่ overload ทั้งนี้ค่าจริงขึ้นกับ network, encoder ของ source และ Ant Media load
+Media path เป็น WebRTC ตลอดทางและไม่มี HLS segment buffer ตัว audio mixer ใช้เฟรม 20 ms และ jitter/mix queue ที่ตั้งเป้าได้ในช่วง 40–60 ms ผ่าน `AUDIO_MIXER_TARGET_LATENCY` (ค่าเริ่มต้น 60 ms) ค่านี้เป็น latency budget ภายใน mixer ไม่ใช่ end-to-end latency ซึ่งยังขึ้นกับ network, source encoder และ Ant Media load
 
 Frontend ไม่มี Program publisher การเลือก/ผสม/publish Program อยู่ใน container `program-mixer` ทั้งหมด
 
@@ -66,9 +66,9 @@ curl -H 'X-Studio-Controller-ID: controller-example-a' http://localhost:3644/api
 curl -X DELETE -H 'X-Studio-Controller-ID: controller-example-a' http://localhost:3644/api/programs/sell-01
 ```
 
-`PUT` ที่เปลี่ยนกล้องหรือ audio gain จะอัปเดต compositor เดิมแบบ live โดยใช้ `RTCRtpSender.replaceTrack()` และ Web Audio gain ไม่ restart Program stream ส่วนการเปลี่ยน Program stream ID หรือ token จะสร้าง compositor session ใหม่
+`PUT` ที่เปลี่ยนกล้องหรือ audio gain จะอัปเดต native worker เดิมแบบ live โดยสลับ RTP relay และ volume ของ Opus mixer ไม่ restart Program stream ส่วนการเปลี่ยน Program stream ID หรือ token จะสร้าง worker session ใหม่
 
-แต่ละหน้า Studio มี controller ID และต่ออายุ control lease ทุก 5 วินาที เจ้าของ lease เท่านั้นที่ `PUT` หรือ `DELETE` ได้ หากปิดแท็บหรือเครื่องควบคุมดับ Program จะยัง Live ต่อใน Backend และ lease จะหมดอายุตาม `CONTROL_LEASE_TTL` (ค่าเริ่มต้น 20 วินาที) เครื่องอื่นเปิด Studio ID เดิมจะเห็น Program return และสถานะเดิมแบบ read-only จากนั้นเลือก “รับช่วงควบคุม” ได้โดยไม่ restart compositor
+แต่ละหน้า Studio มี controller ID และต่ออายุ control lease ทุก 5 วินาที เจ้าของ lease เท่านั้นที่ `PUT` หรือ `DELETE` ได้ หากปิดแท็บหรือเครื่องควบคุมดับ Program จะยัง Live ต่อใน Backend และ lease จะหมดอายุตาม `CONTROL_LEASE_TTL` (ค่าเริ่มต้น 20 วินาที) เครื่องอื่นเปิด Studio ID เดิมจะเห็น Program return และสถานะเดิมแบบ read-only จากนั้นเลือก “รับช่วงควบคุม” ได้โดยไม่ restart native worker
 
 รับช่วงผ่าน API โดยตรง:
 
@@ -139,7 +139,7 @@ cd services/frontend && npm install && npm run lint && npm run build
 make test
 ```
 
-ดู Backend WebRTC compositor logs:
+ดู native WebRTC/Opus mixer logs:
 
 ```bash
 docker compose logs -f program-mixer

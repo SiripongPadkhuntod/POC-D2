@@ -25,29 +25,31 @@ type Process interface {
 type ProcessFactory func(context.Context, string, []string, io.Writer) Process
 
 type ProgramStatus struct {
-	StudioID               string        `json:"studioId"`
-	ProgramStreamID        string        `json:"programStreamId"`
-	VideoSourceID          string        `json:"videoSourceId"`
-	PreloadSourceIDs       []string      `json:"preloadSourceIds,omitempty"`
-	AudioSources           []AudioSource `json:"audioSources"`
-	State                  string        `json:"state"`
-	StartedAt              time.Time     `json:"startedAt"`
-	LastError              string        `json:"lastError,omitempty"`
-	ControlState           string        `json:"controlState"`
-	ControlLeaseExpiresAt  time.Time     `json:"controlLeaseExpiresAt,omitempty"`
-	PlayTokenRequired      bool          `json:"playTokenRequired,omitempty"`
-	PublishTokenConfigured bool          `json:"publishTokenConfigured,omitempty"`
+	StudioID                  string        `json:"studioId"`
+	ProgramStreamID           string        `json:"programStreamId"`
+	VideoSourceID             string        `json:"videoSourceId"`
+	PreloadSourceIDs          []string      `json:"preloadSourceIds,omitempty"`
+	AudioSources              []AudioSource `json:"audioSources"`
+	State                     string        `json:"state"`
+	StartedAt                 time.Time     `json:"startedAt"`
+	LastError                 string        `json:"lastError,omitempty"`
+	ControlState              string        `json:"controlState"`
+	ControlLeaseExpiresAt     time.Time     `json:"controlLeaseExpiresAt,omitempty"`
+	PlayTokenRequired         bool          `json:"playTokenRequired,omitempty"`
+	PublishTokenConfigured    bool          `json:"publishTokenConfigured,omitempty"`
+	AudioMixerTargetLatencyMS int64         `json:"audioMixerTargetLatencyMs"`
 }
 
 type session struct {
-	spec                  ProgramSpec
-	process               Process
-	startedAt             time.Time
-	secret                string
-	ready                 bool
-	lastError             string
-	controllerID          string
-	controlLeaseExpiresAt time.Time
+	spec                    ProgramSpec
+	process                 Process
+	startedAt               time.Time
+	secret                  string
+	ready                   bool
+	lastError               string
+	controllerID            string
+	controlLeaseExpiresAt   time.Time
+	audioMixerTargetLatency time.Duration
 }
 
 var (
@@ -74,6 +76,12 @@ type Manager struct {
 func NewManager(config Config, logger *slog.Logger) *Manager {
 	if config.ControlLeaseTTL <= 0 {
 		config.ControlLeaseTTL = 20 * time.Second
+	}
+	if config.WorkerBin == "" {
+		config.WorkerBin = "program-mixer"
+	}
+	if config.AudioMixerTargetLatency < 40*time.Millisecond || config.AudioMixerTargetLatency > 60*time.Millisecond {
+		config.AudioMixerTargetLatency = 60 * time.Millisecond
 	}
 	return &Manager{config: config, logger: logger, factory: commandFactory, items: map[string]*session{}}
 }
@@ -120,20 +128,21 @@ func (m *Manager) ReconcileControlled(ctx context.Context, spec ProgramSpec, opt
 
 	secret, err := randomSecret()
 	if err != nil {
-		return ProgramStatus{}, fmt.Errorf("create compositor session: %w", err)
+		return ProgramStatus{}, fmt.Errorf("create native mixer session: %w", err)
 	}
-	args := BuildBrowserArgs(m.config, spec.StudioID, secret)
+	args := BuildNativeWorkerArgs(m.config, spec.StudioID, secret)
 	logWriter := &sessionLog{logger: m.logger, studioID: spec.StudioID}
-	process := m.factory(context.Background(), m.config.BrowserBin, args, logWriter)
+	process := m.factory(context.Background(), m.config.WorkerBin, args, logWriter)
 	if err := process.Start(); err != nil {
-		return ProgramStatus{}, fmt.Errorf("start realtime WebRTC compositor: %w", err)
+		return ProgramStatus{}, fmt.Errorf("start native WebRTC mixer: %w", err)
 	}
 	current = &session{
 		spec: spec, process: process, startedAt: now, secret: secret,
 		controllerID: controllerID, controlLeaseExpiresAt: now.Add(m.config.ControlLeaseTTL),
+		audioMixerTargetLatency: m.config.AudioMixerTargetLatency,
 	}
 	m.items[spec.StudioID] = current
-	m.logger.Info("realtime WebRTC compositor started", "studioId", spec.StudioID, "programStreamId", spec.ProgramStreamID, "videoSourceId", spec.VideoSourceID, "audioSources", len(spec.AudioSources))
+	m.logger.Info("native WebRTC mixer started", "studioId", spec.StudioID, "programStreamId", spec.ProgramStreamID, "videoSourceId", spec.VideoSourceID, "audioSources", len(spec.AudioSources), "audioLatencyTarget", m.config.AudioMixerTargetLatency)
 	go m.wait(spec.StudioID, current)
 	return statusOf(current, controllerID, now), nil
 }
@@ -202,7 +211,7 @@ func (m *Manager) MarkError(studioID, secret, message string) bool {
 		return false
 	}
 	current.lastError = message
-	m.logger.Error("realtime WebRTC compositor error", "studioId", studioID, "error", message)
+	m.logger.Error("native WebRTC mixer error", "studioId", studioID, "error", message)
 	return true
 }
 
@@ -296,6 +305,7 @@ func statusOf(current *session, controllerID string, now time.Time) ProgramStatu
 		LastError: current.lastError, ControlState: controlState,
 		ControlLeaseExpiresAt: current.controlLeaseExpiresAt,
 		PlayTokenRequired:     current.spec.PlayToken != "", PublishTokenConfigured: current.spec.PublishToken != "",
+		AudioMixerTargetLatencyMS: current.audioMixerTargetLatency.Milliseconds(),
 	}
 }
 
@@ -338,7 +348,7 @@ type sessionLog struct {
 
 func (w *sessionLog) Write(data []byte) (int, error) {
 	if message := string(data); message != "" {
-		w.logger.Warn("chromium", "studioId", w.studioID, "message", message)
+		w.logger.Warn("native-worker", "studioId", w.studioID, "message", message)
 	}
 	return len(data), nil
 }

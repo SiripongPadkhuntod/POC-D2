@@ -383,7 +383,7 @@ export default function StudioPage() {
   return (
     <main className="studio-page shell">
       <header className="studio-header"><Link href="/"><ArrowLeft size={16} /> POC-D2</Link><div><span>{controlState === "owned" ? "CONTROL · THIS DEVICE" : controlState === "view-only" ? "CONTROL · OTHER DEVICE" : "CONTROL · AVAILABLE"}</span><span>{sources.length} SOURCES</span><b className={status}><i /> {status.toUpperCase()}</b></div></header>
-      <section className="studio-title"><p>REALTIME BACKEND WEBRTC COMPOSITION · STUDIO {activeStudioID}</p><h1>Studio</h1><span>Frontend ใช้ Preview/Control · Backend รับ ผสม และส่งด้วย WebRTC โดยตรง</span></section>
+      <section className="studio-title"><p>NATIVE WEBRTC + OPUS MIXER · STUDIO {activeStudioID}</p><h1>Studio</h1><span>Frontend ใช้ Preview/Control · Backend ใช้ native WebRTC และ libopus โดยตรง</span></section>
 
       <section className="destination-panel">
         <div className="studio-selector">
@@ -525,10 +525,10 @@ async function waitForBackendProgram(studioID: string, controllerID: string) {
   while (Date.now() < deadline) {
     const backend = await getProgram(studioID, controllerID);
     if (backend.state === "running") return;
-    if (backend.lastError) throw new Error(`Backend WebRTC compositor: ${backend.lastError}`);
+    if (backend.lastError) throw new Error(`Backend native WebRTC mixer: ${backend.lastError}`);
     await wait(200);
   }
-  throw new Error("Backend WebRTC compositor ใช้เวลาเริ่มนานเกิน 10 วินาที · ตรวจ program-mixer logs");
+  throw new Error("Backend native WebRTC mixer ใช้เวลาเริ่มนานเกิน 10 วินาที · ตรวจ program-mixer logs");
 }
 
 function studioControllerID() {
